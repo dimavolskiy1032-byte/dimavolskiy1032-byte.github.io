@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><title>Firebase Chat - Tink</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text: #0f172a;
+  --border: #e2e8f0;
+  --primary: #0288d1;
+  --primary-hover: #01579b;
+  --delete: #ef4444;
+}
+body.dark-theme {
+  --bg: #0f172a;
+  --card-bg: #1e293b;
+  --text: #f8fafc;
+  --border: #334155;
+  --primary: #38bdf8;
+  --primary-hover: #0288d1;
+}
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  transition: background 0.3s, color 0.3s;
+}
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+h2 { margin: 0; font-size: 1.25rem; font-weight: 600; }
+button {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background 0.2s;
+}
+button:hover { background: var(--primary-hover); }
+#theme-toggle {
+  background: none;
+  border: none;
+  font-size: 1.25rem;
+  cursor: pointer;
+  padding: 0;
+}
+#dataForm {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+#userInput {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text);
+  border-radius: 6px;
+  outline: none;
+}
+#output {
+  max-height: 250px;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.msg {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.msg-text { line-height: 1.4; }
+.msg-sender { font-weight: 600; margin-right: 4px; color: var(--primary); }
+.btn-delete {
+  background: none;
+  color: var(--delete);
+  border: none;
+  padding: 0 0 0 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.hidden { display: none !important; }
+#out { margin: 12px 0 0; font-size: 0.9rem; opacity: 0.8; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h2>Чат Tink</h2>
+    <button id="theme-toggle">☀️</button>
+  </div>
+  
+  <div id="auth-section">
+    <button id="login">Войти через GitHub</button>
+    <button id="logout" class="hidden">Выйти</button>
+    <p id="out">Пожалуйста, войдите в систему.</p>
+  </div>
+
+  <div id="messages-section" class="hidden">
+    <form id="dataForm" class="hidden">
+      <input type="text" id="userInput" placeholder="Напишите сообщение..." required>
+      <button type="submit">Отправить</button>
+    </form>
+    <div id="output">Загрузка...</div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GithubAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyD1MVDy8Qqs3J6xXjlLNlDkNeU1DvTvTsQ",
+    authDomain: "tink-6567c.firebaseapp.com",
+    databaseURL: "https://tink-6567c-default-rtdb.firebaseio.com",
+    projectId: "tink-6567c",
+    storageBucket: "tink-6567c.firebasestorage.app",
+    messagingSenderId: "936605913462",
+    appId: "1:936605913462:web:bf5dd2f96fa5f6e2212a57"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+const celestial = document.getElementById("theme-toggle");
+celestial.onclick = () => {
+    const isDark = document.body.classList.toggle("dark-theme");
+    celestial.textContent = isDark ? "🌙" : "☀️";
+};
+
+const loginBtn = document.getElementById("login"), logoutBtn = document.getElementById("logout"), outText = document.getElementById("out");
+const messagesSection = document.getElementById("messages-section"), dataForm = document.getElementById("dataForm"), userInput = document.getElementById("userInput"), outputDiv = document.getElementById("output");
+
+let currentUser = null, unsubscribeDB = null, isWriter = false;
+
+// УКАЖИТЕ ЗДЕСЬ UID ВАШЕГО ПИСАТЕЛЯ
+const WRITER_UID = "gYWp5q901OgQmJj26VnQu2iXNMA3";
+
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        currentUser = user;
+        outText.textContent = "Привет, " + (user.displayName || user.uid);
+        loginBtn.classList.add("hidden");
+        logoutBtn.classList.remove("hidden");
+        messagesSection.classList.remove("hidden");
+        
+        isWriter = (user.uid === WRITER_UID);
+        if (isWriter) {
+            dataForm.classList.remove("hidden");
+        } else {
+            dataForm.classList.add("hidden");
+            outText.textContent += " (Только чтение)";
+        }
+        subscribeToDatabase();
+    } else {
+        currentUser = null;
+        isWriter = false;
+        outText.textContent = "Пожалуйста, войдите в систему.";
+        loginBtn.classList.remove("hidden");
+        logoutBtn.classList.add("hidden");
+        messagesSection.classList.add("hidden");
+        if (unsubscribeDB) { unsubscribeDB(); unsubscribeDB = null; }
+    }
+});
+
+loginBtn.onclick = async () => {
+    try { await signInWithPopup(auth, new GithubAuthProvider()); } 
+    catch (e) { console.error(e); }
+};
+
+logoutBtn.onclick = async () => { try { await signOut(auth); } catch (e) { console.error(e); } };
+
+dataForm.onsubmit = (e) => {
+    e.preventDefault();
+    if (!currentUser || !isWriter) return;
+    push(ref(db, 'messages'), {
+        text: userInput.value,
+        sender: currentUser.displayName || "Юзер GitHub",
+        uid: currentUser.uid,
+        timestamp: Date.now()
+    }).then(() => { userInput.value = ''; }).catch(console.error);
+};
+
+function subscribeToDatabase() {
+    if (unsubscribeDB) unsubscribeDB();
+    unsubscribeDB = onValue(ref(db, 'messages'), (snapshot) => {
+        outputDiv.innerHTML = '';
+        if (snapshot.exists()) {
+            snapshot.forEach((child) => {
+                const msg = child.val(), key = child.key;
+                const div = document.createElement('div');
+                div.className = 'msg';
+                div.innerHTML = `<div class="msg-text"><span class="msg-sender">${msg.sender}:</span> ${msg.text}</div>`;
+                if (isWriter && msg.uid === currentUser.uid) {
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'btn-delete';
+                    delBtn.textContent = '❌';
+                    delBtn.onclick = () => remove(ref(db, `messages/${key}`)).catch(console.error);
+                    div.appendChild(delBtn);
+                }
+                outputDiv.appendChild(div);
+            });
+            outputDiv.scrollTop = outputDiv.scrollHeight;
+        } else {
+            outputDiv.textContent = 'Сообщений пока нет.';
+        }
+    });
+}
+</script>
+</body>
+</html>
