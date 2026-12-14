@@ -138,7 +138,7 @@
       $("loginBtn").classList.toggle("hidden",!!user);
       $("logoutBtn").classList.toggle("hidden",!user);
       $("entryForm").classList.toggle("hidden",!user || user.uid!==OWNER_UID);
-      $("userLine").textContent=user ? "Вы вошли как "+(user.displayName||user.email||user.uid)+(user.uid===OWNER_UID?" · доступ к записи":" · режим чтения") : "Войдите, чтобы открыть базу данных.";
+      $("userLine").textContent=user ? "Вы вошли как "+(user.displayName||user.email||user.uid)+(user.uid===OWNER_UID?" · доступ к записи":" · режим чтения · UID: "+user.uid) : "Войдите, чтобы открыть базу данных.";
       $("authNotice").textContent=user ? (user.uid===OWNER_UID?"У вас есть доступ к добавлению и удалению собственных записей.":"У вас доступ только для просмотра.") : "Для записи используется аккаунт владельца.";
       if(stopListening){stopListening();stopListening=null;}
       allEntries=[];
