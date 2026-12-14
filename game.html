@@ -1,57 +1,60 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101827">
-<title>Клик-челлендж</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090d1c"><title>Космо-арена — выживание</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#142238;--line:#2a3d59;--text:#edf4ff;--muted:#9aabc2;--blue:#79aaff;--green:#42d6a0}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#20395c 0,transparent 45%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:20px}
-main{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 24px 80px #0005;text-align:center}
-a{color:var(--blue);text-decoration:none;display:inline-block;margin-bottom:20px}h1{font-size:clamp(28px,7vw,40px);margin:0 0 8px}p{color:var(--muted);margin:0 0 22px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}.stat{background:#0d192a;border:1px solid var(--line);border-radius:14px;padding:12px}.num{font-size:27px;font-weight:800}.small{font-size:12px;color:var(--muted)}
-#target{width:min(230px,65vw);aspect-ratio:1;border:0;border-radius:50%;background:linear-gradient(145deg,#7eb5ff,#6967e8);color:#071326;font-size:25px;font-weight:900;box-shadow:0 12px 35px #6d8fff55;touch-action:manipulation;cursor:pointer;transition:transform .08s}
-#target:active{transform:scale(.94)}#target:disabled{opacity:.55;cursor:default}
-#start{border:1px solid #45638a;background:#223a5c;color:white;border-radius:12px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer;margin-top:18px}
-#message{min-height:26px;margin-top:16px;color:var(--green);font-weight:650}
-</style>
-</head>
-<body>
-<main>
-<a href="./">← Вернуться в Firebase Desk</a>
-<h1>Клик-челлендж</h1>
-<p>Нажми «Старт» и успей нажать на большую кнопку как можно больше раз за 15 секунд.</p>
-<div class="stats">
-<div class="stat"><div class="num" id="score">0</div><div class="small">Очки</div></div>
-<div class="stat"><div class="num" id="time">15</div><div class="small">Секунд</div></div>
-<div class="stat"><div class="num" id="best">0</div><div class="small">Рекорд</div></div>
-</div>
-<button id="target" disabled>ЖДИ СТАРТА</button>
-<div><button id="start">Старт игры</button></div>
-<div id="message" aria-live="polite">Готов проверить скорость?</div>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:16px;background:radial-gradient(ellipse at 50% 0%,#25245b 0,transparent 48%),#090d1c;color:#f4f3ff;font:15px/1.45 system-ui,sans-serif;display:grid;place-items:center}
+main{width:min(560px,100%);text-align:center;background:#11162a;border:1px solid #34365e;border-radius:24px;padding:20px;box-shadow:0 24px 80px #0007}
+a{color:#b7a5ff;text-decoration:none}h1{font-size:clamp(28px,7vw,39px);margin:8px 0 3px;letter-spacing:-1px}.sub{color:#aaaed0;margin:0 0 14px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat{background:#1b203a;border:1px solid #34365e;border-radius:12px;padding:8px}.stat b{display:block;font-size:23px}.stat span{font-size:11px;color:#a8accd}
+canvas{display:block;width:100%;height:auto;aspect-ratio:480/560;border:1px solid #444777;border-radius:15px;background:#080d20;touch-action:none}
+.actions{display:flex;gap:9px;margin:12px 0 8px}button{border:0;border-radius:12px;padding:12px 15px;background:linear-gradient(135deg,#a88aff,#6e70ff);color:#100e29;font:800 14px system-ui;cursor:pointer}.actions button{flex:1}#dash{background:#283054;color:#e8eaff;border:1px solid #555e99}
+#msg{min-height:23px;color:#c7b9ff;font-weight:650;font-size:13px}.hint{font-size:11px;color:#8f95bb;margin-top:8px}
+.mobile{display:none;justify-content:center;gap:12px;margin:8px 0}.mobile button{width:58px;height:48px;padding:0;background:#252b4d;color:white;font-size:22px;border:1px solid #515a8a}
+@media(pointer:coarse){.mobile{display:flex}}
+</style></head>
+<body><main>
+<a href="./">← На главную</a><h1>☄️ КОСМО-АРЕНА</h1><p class="sub">Уклоняйся от метеоритов, собирай звёзды и продержись как можно дольше!</p>
+<div class="stats"><div class="stat"><b id="score">0</b><span>ОЧКИ</span></div><div class="stat"><b id="lives">❤️❤️❤️</b><span>ЖИЗНИ</span></div><div class="stat"><b id="best">0</b><span>РЕКОРД</span></div></div>
+<canvas id="game" width="480" height="560"></canvas>
+<div class="actions"><button id="start">🚀 Начать игру</button><button id="dash">⚡ Рывок</button></div>
+<div class="mobile"><button id="left">◀</button><button id="right">▶</button></div>
+<div id="msg">Нажми «Начать игру» и покажи космосу, кто тут главный!</div>
+<div class="hint">Компьютер: ← → или A / D. Телефон: кнопки или веди пальцем по полю. Рывок даёт короткую неуязвимость.</div>
 </main>
 <script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),W=480,H=560;
 const $=id=>document.getElementById(id);
-let score=0,time=15,active=false,timer=null;
-let best=0;
-try{best=Number(localStorage.getItem("clickChallengeBest"))||0}catch(e){}
-$("best").textContent=best;
-function finish(){
- active=false;clearInterval(timer);$("target").disabled=true;$("target").textContent="ФИНИШ";
- if(score>best){best=score;$("best").textContent=best;try{localStorage.setItem("clickChallengeBest",String(best))}catch(e){}}
- $("message").textContent="Время вышло! Твой результат: "+score+". Сыграем ещё?";
- $("start").textContent="Играть снова";
-}
-$("start").addEventListener("click",()=>{
- if(active)return;score=0;time=15;active=true;
- $("score").textContent=score;$("time").textContent=time;$("message").textContent="Жми быстрее!";
- $("target").disabled=false;$("target").textContent="ЖМИ!";$("start").textContent="Игра идёт…";
- timer=setInterval(()=>{time--; $("time").textContent=time;if(time<=0)finish()},1000);
-});
-$("target").addEventListener("click",()=>{
- if(!active)return;score++;$("score").textContent=score;
-});
-</script>
-</body>
-</html>
+let player,rocks,stars,particles,score,lives,active,frame,last=0,spawn=0,starSpawn=0,best=0,dashUntil=0,keys={};
+try{best=+(localStorage.getItem('cosmoArenaBest')||0)}catch(e){}$('best').textContent=best;
+const bg=Array.from({length:85},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.7+.3,s:Math.random()*1.1+.25}));
+function reset(){player={x:W/2,y:H-65,r:15,speed:5};rocks=[];stars=[];particles=[];score=0;lives=3;frame=0;spawn=0;starSpawn=0;dashUntil=0;active=true;$('score').textContent=0;$('lives').textContent='❤️❤️❤️';$('msg').textContent='Лови звёзды. Не лови метеориты!';$('start').textContent='Начать заново';last=0;requestAnimationFrame(loop)}
+function burst(x,y,color){for(let i=0;i<12;i++){let a=Math.random()*Math.PI*2,v=Math.random()*3+1;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:30,color})}}
+function spawnRock(){let r=13+Math.random()*17;rocks.push({x:r+Math.random()*(W-2*r),y:-r,r,v:2.2+Math.random()*1.8+Math.min(score/100,3),rot:Math.random()*6,spin:(Math.random()-.5)*.09})}
+function spawnStar(){stars.push({x:20+Math.random()*(W-40),y:-15,r:9,v:2.4+Math.random()*1.1})}
+function hit(a,b){return Math.hypot(a.x-b.x,a.y-b.y)<a.r+b.r}
+function end(){active=false;$('start').textContent='Играть ещё';$('msg').textContent='💥 Космическая миссия завершена! Очки: '+score+'. Попробуешь побить рекорд?';if(score>best){best=score;$('best').textContent=best;try{localStorage.setItem('cosmoArenaBest',best)}catch(e){}}}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#080d20';ctx.fillRect(0,0,W,H);bg.forEach(s=>{ctx.fillStyle='rgba(200,205,255,'+(.35+Math.sin(frame*.04+s.x)*.3)+')';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()});
+stars.forEach(s=>{ctx.save();ctx.translate(s.x,s.y);ctx.rotate(frame*.04);ctx.fillStyle='#ffe77a';ctx.shadowColor='#ffe77a';ctx.shadowBlur=15;ctx.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,r=i%2?s.r*.42:s.r;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.restore()});
+rocks.forEach(o=>{ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot);ctx.fillStyle='#8c7188';ctx.strokeStyle='#d5a5a8';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<9;i++){let a=i*Math.PI*2/9,r=o.r*(.78+Math.sin(i*12+o.r)*.2);let x=Math.cos(a)*r,y=Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#594c68';ctx.beginPath();ctx.arc(-o.r*.2,-o.r*.1,o.r*.2,0,7);ctx.fill();ctx.restore()});
+particles.forEach(p=>{ctx.globalAlpha=p.life/30;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,3,0,7);ctx.fill();ctx.globalAlpha=1});
+if(player){ctx.save();ctx.translate(player.x,player.y);ctx.shadowColor=frame<dashUntil?'#70eaff':'#9b8cff';ctx.shadowBlur=frame<dashUntil?28:15;ctx.fillStyle='#8c8aff';ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(17,17);ctx.lineTo(0,10);ctx.lineTo(-17,17);ctx.closePath();ctx.fill();ctx.fillStyle='#e7e5ff';ctx.beginPath();ctx.arc(0,-3,6,0,7);ctx.fill();ctx.fillStyle='#ffae68';ctx.beginPath();ctx.moveTo(-6,16);ctx.lineTo(0,29+Math.random()*7);ctx.lineTo(6,16);ctx.fill();if(frame<dashUntil){ctx.strokeStyle='#75eaff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,27,0,7);ctx.stroke()}ctx.restore()} }
+function loop(t){if(!active)return;if(!last)last=t;let dt=Math.min((t-last)/16.67,2);last=t;frame++;
+bg.forEach(s=>{s.y+=s.s*dt;if(s.y>H){s.y=0;s.x=Math.random()*W}});
+let move=(keys.right?1:0)-(keys.left?1:0);player.x=Math.max(22,Math.min(W-22,player.x+move*player.speed*dt));
+spawn+=dt;starSpawn+=dt;if(spawn>Math.max(17,43-score*.08)){spawn=0;spawnRock()}if(starSpawn>95){starSpawn=0;spawnStar()}
+rocks.forEach(o=>{o.y+=o.v*dt;o.rot+=o.spin*dt});stars.forEach(s=>s.y+=s.v*dt);
+rocks=rocks.filter(o=>o.y<H+40);stars=stars.filter(s=>s.y<H+20);
+if(frame>=dashUntil){for(let i=rocks.length-1;i>=0;i--){if(hit(player,rocks[i])){rocks.splice(i,1);lives--;burst(player.x,player.y,'#ff778e');$('lives').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);if(lives<=0){end();break}}}}
+for(let i=stars.length-1;i>=0;i--){if(hit(player,stars[i])){stars.splice(i,1);score+=10;burst(player.x,player.y,'#ffe77a');$('score').textContent=score}}
+particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life--});particles=particles.filter(p=>p.life>0);if(frame%6===0){score++;$('score').textContent=score}
+draw();if(active)requestAnimationFrame(loop)}
+function dash(){if(!active||frame<dashUntil)return;dashUntil=frame+45;score+=5;$('score').textContent=score;$('msg').textContent='⚡ РЫВОК! Ты временно неуязвим!'}
+$('start').onclick=reset;$('dash').onclick=dash;
+$('left').onpointerdown=()=>keys.left=true;$('left').onpointerup=$('left').onpointercancel=()=>keys.left=false;$('right').onpointerdown=()=>keys.right=true;$('right').onpointerup=$('right').onpointercancel=()=>keys.right=false;
+document.addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key)){keys.left=true;e.preventDefault()}if(['ArrowRight','d','D'].includes(e.key)){keys.right=true;e.preventDefault()}if(e.code==='Space'){e.preventDefault();dash()}});
+document.addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=false;if(['ArrowRight','d','D'].includes(e.key))keys.right=false});
+let touchX=null;canvas.addEventListener('pointerdown',e=>{touchX=e.offsetX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(touchX===null||!active)return;player.x=Math.max(22,Math.min(W-22,e.offsetX/W*W));});canvas.addEventListener('pointerup',()=>touchX=null);canvas.addEventListener('pointercancel',()=>touchX=null);
+draw();
+</script></body></html>
