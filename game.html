@@ -55,6 +55,6 @@ $('start').onclick=reset;$('dash').onclick=dash;
 $('left').onpointerdown=()=>keys.left=true;$('left').onpointerup=$('left').onpointercancel=()=>keys.left=false;$('right').onpointerdown=()=>keys.right=true;$('right').onpointerup=$('right').onpointercancel=()=>keys.right=false;
 document.addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key)){keys.left=true;e.preventDefault()}if(['ArrowRight','d','D'].includes(e.key)){keys.right=true;e.preventDefault()}if(e.code==='Space'){e.preventDefault();dash()}});
 document.addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=false;if(['ArrowRight','d','D'].includes(e.key))keys.right=false});
-let touchX=null;canvas.addEventListener('pointerdown',e=>{touchX=e.offsetX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(touchX===null||!active)return;player.x=Math.max(22,Math.min(W-22,e.offsetX/W*W));});canvas.addEventListener('pointerup',()=>touchX=null);canvas.addEventListener('pointercancel',()=>touchX=null);
+let touchX=null;canvas.addEventListener('pointerdown',e=>{touchX=e.offsetX;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(touchX===null||!active)return;const rect=canvas.getBoundingClientRect();player.x=Math.max(22,Math.min(W-22,(e.clientX-rect.left)/rect.width*W));});canvas.addEventListener('pointerup',()=>touchX=null);canvas.addEventListener('pointercancel',()=>touchX=null);
 draw();
 </script></body></html>
