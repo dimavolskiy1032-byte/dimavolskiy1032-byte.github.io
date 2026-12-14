@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Firebase Desk — база данных</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#172438;--line:#26364d;--text:#edf4ff;--muted:#91a2ba;--blue:#6ea8fe;--green:#47d7a0;--red:#ff7185}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 0%,#1b3150 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    button,input,textarea{font:inherit}button{cursor:pointer}.shell{width:min(1080px,calc(100% - 32px));margin:0 auto;padding:42px 0 64px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:32px}.brand{display:flex;align-items:center;gap:13px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#7bb4ff,#7667ee);display:grid;place-items:center;font-size:22px;box-shadow:0 8px 28px #526fe044}.brand h1{font-size:20px;margin:0;letter-spacing:-.4px}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+    .status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}.dot{width:8px;height:8px;border-radius:50%;background:#73849b}.dot.live{background:var(--green);box-shadow:0 0 12px #47d7a077}
+    .hero{padding:30px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(130deg,#17263b,#111b2b 70%);margin-bottom:20px}.eyebrow{color:var(--blue);font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}.hero h2{font-size:clamp(25px,4vw,36px);line-height:1.15;letter-spacing:-1px;margin:10px 0}.hero p{color:var(--muted);margin:0;max-width:620px}
+    .grid{display:grid;grid-template-columns: minmax(280px,.85fr) minmax(0,1.4fr);gap:20px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}.panel h3{margin:0 0 18px;font-size:17px}.field{display:grid;gap:7px;margin-bottom:15px}.field label{font-size:13px;color:#b8c7da}.field input,.field textarea,.search{width:100%;border:1px solid var(--line);border-radius:11px;background:#0d1726;color:var(--text);padding:12px 13px;outline:none}.field input:focus,.field textarea:focus,.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #6ea8fe20}.field textarea{min-height:112px;resize:vertical}.primary,.secondary,.danger{border:0;border-radius:11px;padding:11px 15px;font-weight:650}.primary{background:linear-gradient(135deg,#6ea8fe,#7d83ff);color:#081426;width:100%}.primary:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#22344d;color:var(--text);border:1px solid #344964}.danger{background:#3a202b;color:#ff9cab;padding:7px 10px;font-size:12px}.login{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.hint{font-size:12px;color:var(--muted);margin:12px 0 0}.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px}.search{flex:1;min-width:0}.count{color:var(--muted);font-size:12px;white-space:nowrap}.entries{display:grid;gap:10px}.entry{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px;display:flex;justify-content:space-between;gap:14px}.entry-main{min-width:0}.entry-title{font-weight:650;overflow-wrap:anywhere}.entry-value{color:#b4c3d7;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px}.meta{font-size:11px;color:var(--muted);margin-top:9px}.empty{padding:32px 12px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:13px}.notice{padding:12px 14px;border-radius:11px;background:#1a2a40;color:#b9c9de;margin-top:14px;font-size:13px}.notice.error{background:#3a202b;color:#ffb1bd}.hidden{display:none!important}.userline{font-size:13px;color:var(--muted);margin-top:12px}.footer{text-align:center;color:#71829a;font-size:12px;margin-top:26px}
+    @media(max-width:760px){.shell{padding-top:24px}.grid{grid-template-columns:1fr}.hero{padding:23px}.panel{padding:18px}.top{align-items:flex-start}.status{font-size:11px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand"><div class="logo">✦</div><div><h1>Firebase Desk</h1><p>Панель управления данными</p></div></div>
+      <div class="status"><span id="liveDot" class="dot"></span><span id="connection">Не подключено</span></div>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">Realtime Database</div>
+      <h2>Записывай и просматривай данные</h2>
+      <p>Добавляй записи в Firebase, следи за обновлениями в реальном времени и управляй своими данными с телефона или компьютера.</p>
+    </section>
+    <section class="grid">
+      <div class="panel">
+        <h3>Доступ к базе</h3>
+        <div class="login">
+          <button class="primary" id="loginBtn" style="width:auto">Войти через GitHub</button>
+          <button class="secondary hidden" id="logoutBtn">Выйти</button>
+        </div>
+        <div class="userline" id="userLine">Войдите, чтобы открыть базу данных.</div>
+        <div id="authNotice" class="notice">Для записи используется аккаунт владельца.</div>
+        <form id="entryForm" class="hidden" style="margin-top:24px">
+          <h3>Новая запись</h3>
+          <div class="field"><label for="entryTitle">Название</label><input id="entryTitle" maxlength="100" placeholder="Например: Температура" required></div>
+          <div class="field"><label for="entryValue">Значение или текст</label><textarea id="entryValue" maxlength="5000" placeholder="Введи данные..." required></textarea></div>
+          <button class="primary" id="saveBtn" type="submit">Сохранить в Firebase</button>
+          <p class="hint">Запись появится в списке после подтверждения базы данных.</p>
+        </form>
+        <div id="writeNotice" class="notice hidden"></div>
+      </div>
+      <div class="panel">
+        <div class="toolbar"><h3 style="margin:0;flex:1">Записи базы</h3><span class="count" id="count">0 записей</span></div>
+        <input class="search" id="searchInput" type="search" placeholder="Поиск по записям..." aria-label="Поиск по записям">
+        <div class="entries" id="entries" style="margin-top:14px"><div class="empty">Сначала войдите через GitHub.</div></div>
+      </div>
+    </section>
+    <div class="footer">Firebase Desk · Данные синхронизируются через Firebase Realtime Database</div>
+  </main>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, GithubAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getDatabase, ref, push, onValue, remove } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD1MVDy8Qqs3J6xXjlLNlDkNeU1DvTvTsQ",
+      authDomain: "tink-6567c.firebaseapp.com",
+      databaseURL: "https://tink-6567c-default-rtdb.firebaseio.com",
+      projectId: "tink-6567c",
+      storageBucket: "tink-6567c.firebasestorage.app",
+      messagingSenderId: "936605913462",
+      appId: "1:936605913462:web:bf5dd2f96fa5f6e2212a57"
+    };
+    const OWNER_UID = "gYWp5q901OgQmJj26VnQu2iXNMA3";
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const $ = id => document.getElementById(id);
+    let currentUser = null;
+    let stopListening = null;
+    let allEntries = [];
+
+    function showNotice(id, message, error=false) {
+      const el=$(id); el.textContent=message; el.classList.remove("hidden","error");
+      if(error) el.classList.add("error");
+    }
+    function formatDate(value) {
+      const date = new Date(Number(value)||Date.now());
+      return new Intl.DateTimeFormat("ru-RU",{dateStyle:"medium",timeStyle:"short"}).format(date);
+    }
+    function renderEntries() {
+      const query=$("searchInput").value.trim().toLocaleLowerCase("ru");
+      const list=allEntries.filter(item => (item.title+" "+item.value).toLocaleLowerCase("ru").includes(query));
+      $("count").textContent=list.length+" из "+allEntries.length;
+      const root=$("entries"); root.replaceChildren();
+      if(!list.length) {
+        const empty=document.createElement("div"); empty.className="empty";
+        empty.textContent=allEntries.length ? "Ничего не найдено." : "Пока нет записей. Добавь первую слева.";
+        root.append(empty); return;
+      }
+      list.forEach(item => {
+        const card=document.createElement("article"); card.className="entry";
+        const main=document.createElement("div"); main.className="entry-main";
+        const title=document.createElement("div"); title.className="entry-title"; title.textContent=item.title || "Без названия";
+        const value=document.createElement("div"); value.className="entry-value"; value.textContent=item.value ?? item.text ?? "";
+        const meta=document.createElement("div"); meta.className="meta"; meta.textContent=(item.sender || item.createdBy || "Пользователь")+" · "+formatDate(item.timestamp);
+        main.append(title,value,meta); card.append(main);
+        if(currentUser?.uid===OWNER_UID && item.uid===OWNER_UID) {
+          const del=document.createElement("button"); del.className="danger"; del.textContent="Удалить";
+          del.addEventListener("click",async()=>{
+            if(!confirm("Удалить эту запись?")) return;
+            try { await remove(ref(db,"entries/"+item.id)); }
+            catch(e) { showNotice("writeNotice","Не удалось удалить запись: "+e.message,true); }
+          }); card.append(del);
+        }
+        root.append(card);
+      });
+    }
+    $("searchInput").addEventListener("input",renderEntries);
+    $("loginBtn").addEventListener("click",async()=>{
+      try { await signInWithPopup(auth,new GithubAuthProvider()); }
+      catch(e) { showNotice("authNotice","Ошибка входа: "+e.message,true); }
+    });
+    $("logoutBtn").addEventListener("click",()=>signOut(auth).catch(e=>showNotice("authNotice",e.message,true)));
+    $("entryForm").addEventListener("submit",async event=>{
+      event.preventDefault();
+      if(currentUser?.uid!==OWNER_UID) return;
+      const title=$("entryTitle").value.trim(), value=$("entryValue").value.trim();
+      if(!title||!value) return;
+      $("saveBtn").disabled=true; $("saveBtn").textContent="Сохраняю...";
+      try {
+        await push(ref(db,"entries"),{title,value,uid:currentUser.uid,createdBy:currentUser.displayName||"Владелец",timestamp:Date.now()});
+        $("entryForm").reset(); showNotice("writeNotice","Запись успешно сохранена.");
+      } catch(e) {
+        showNotice("writeNotice","Firebase отклонил запись: "+e.message+" Проверь правила Realtime Database.",true);
+      } finally { $("saveBtn").disabled=false; $("saveBtn").textContent="Сохранить в Firebase"; }
+    });
+    onAuthStateChanged(auth,user=>{
+      currentUser=user;
+      $("loginBtn").classList.toggle("hidden",!!user);
+      $("logoutBtn").classList.toggle("hidden",!user);
+      $("entryForm").classList.toggle("hidden",!user || user.uid!==OWNER_UID);
+      $("userLine").textContent=user ? "Вы вошли как "+(user.displayName||user.email||user.uid)+(user.uid===OWNER_UID?" · доступ к записи":" · режим чтения") : "Войдите, чтобы открыть базу данных.";
+      $("authNotice").textContent=user ? (user.uid===OWNER_UID?"У вас есть доступ к добавлению и удалению собственных записей.":"У вас доступ только для просмотра.") : "Для записи используется аккаунт владельца.";
+      if(stopListening){stopListening();stopListening=null;}
+      allEntries=[];
+      if(!user){$("entries").innerHTML='<div class="empty">Сначала войдите через GitHub.</div>';$("count").textContent="0 записей";$("liveDot").classList.remove("live");$("connection").textContent="Не подключено";return;}
+      stopListening=onValue(ref(db,"entries"),snapshot=>{
+        allEntries=[];
+        snapshot.forEach(child=>allEntries.push({id:child.key,...child.val()}));
+        allEntries.sort((a,b)=>(Number(b.timestamp)||0)-(Number(a.timestamp)||0));
+        renderEntries(); $("liveDot").classList.add("live");$("connection").textContent="Синхронизация активна";
+      },error=>{
+        $("liveDot").classList.remove("live");$("connection").textContent="Ошибка базы";
+        $("entries").textContent="Не удалось загрузить данные: "+error.message;
+      });
+    });
+  </script>
+</body>
+</html>
