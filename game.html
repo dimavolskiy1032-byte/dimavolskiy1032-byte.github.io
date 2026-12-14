@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Клик-челлендж</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#142238;--line:#2a3d59;--text:#edf4ff;--muted:#9aabc2;--blue:#79aaff;--green:#42d6a0}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#20395c 0,transparent 45%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;padding:20px}
+main{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 24px 80px #0005;text-align:center}
+a{color:var(--blue);text-decoration:none;display:inline-block;margin-bottom:20px}h1{font-size:clamp(28px,7vw,40px);margin:0 0 8px}p{color:var(--muted);margin:0 0 22px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}.stat{background:#0d192a;border:1px solid var(--line);border-radius:14px;padding:12px}.num{font-size:27px;font-weight:800}.small{font-size:12px;color:var(--muted)}
+#target{width:min(230px,65vw);aspect-ratio:1;border:0;border-radius:50%;background:linear-gradient(145deg,#7eb5ff,#6967e8);color:#071326;font-size:25px;font-weight:900;box-shadow:0 12px 35px #6d8fff55;touch-action:manipulation;cursor:pointer;transition:transform .08s}
+#target:active{transform:scale(.94)}#target:disabled{opacity:.55;cursor:default}
+#start{border:1px solid #45638a;background:#223a5c;color:white;border-radius:12px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer;margin-top:18px}
+#message{min-height:26px;margin-top:16px;color:var(--green);font-weight:650}
+</style>
+</head>
+<body>
+<main>
+<a href="./">← Вернуться в Firebase Desk</a>
+<h1>Клик-челлендж</h1>
+<p>Нажми «Старт» и успей нажать на большую кнопку как можно больше раз за 15 секунд.</p>
+<div class="stats">
+<div class="stat"><div class="num" id="score">0</div><div class="small">Очки</div></div>
+<div class="stat"><div class="num" id="time">15</div><div class="small">Секунд</div></div>
+<div class="stat"><div class="num" id="best">0</div><div class="small">Рекорд</div></div>
+</div>
+<button id="target" disabled>ЖДИ СТАРТА</button>
+<div><button id="start">Старт игры</button></div>
+<div id="message" aria-live="polite">Готов проверить скорость?</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let score=0,time=15,active=false,timer=null;
+let best=0;
+try{best=Number(localStorage.getItem("clickChallengeBest"))||0}catch(e){}
+$("best").textContent=best;
+function finish(){
+ active=false;clearInterval(timer);$("target").disabled=true;$("target").textContent="ФИНИШ";
+ if(score>best){best=score;$("best").textContent=best;try{localStorage.setItem("clickChallengeBest",String(best))}catch(e){}}
+ $("message").textContent="Время вышло! Твой результат: "+score+". Сыграем ещё?";
+ $("start").textContent="Играть снова";
+}
+$("start").addEventListener("click",()=>{
+ if(active)return;score=0;time=15;active=true;
+ $("score").textContent=score;$("time").textContent=time;$("message").textContent="Жми быстрее!";
+ $("target").disabled=false;$("target").textContent="ЖМИ!";$("start").textContent="Игра идёт…";
+ timer=setInterval(()=>{time--; $("time").textContent=time;if(time<=0)finish()},1000);
+});
+$("target").addEventListener("click",()=>{
+ if(!active)return;score++;$("score").textContent=score;
+});
+</script>
+</body>
+</html>
